@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Registration Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f7f6;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .form-container {
+      background: #ffffff;
+      padding: 25px 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 450px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #333;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #444;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    .radio-group {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    .radio-group label {
+      font-weight: normal;
+      margin: 0;
+    }
+    .error-msg {
+      color: #d93025;
+      font-size: 13px;
+      margin-top: 4px;
+      display: block;
+      min-height: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #0066cc;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0052a3;
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-container">
+  <h2>User Details</h2>
+  <!-- novalidate disables default browser tooltips so custom JS handles all errors -->
+  <form id="userForm" novalidate>
+    
+    <!-- Name -->
+    <div class="form-group">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" placeholder="Enter your full name">
+      <span class="error-msg" id="nameError"></span>
+    </div>
+
+    <!-- Gender -->
+    <div class="form-group">
+      <label>Gender</label>
+      <div class="radio-group">
+        <label><input type="radio" name="gender" value="Male"> Male</label>
+        <label><input type="radio" name="gender" value="Female"> Female</label>
+        <label><input type="radio" name="gender" value="Other"> Other</label>
+      </div>
+      <span class="error-msg" id="genderError"></span>
+    </div>
+
+    <!-- Address -->
+    <div class="form-group">
+      <label for="address">Address</label>
+      <textarea id="address" name="address" rows="3" placeholder="Enter your full address"></textarea>
+      <span class="error-msg" id="addressError"></span>
+    </div>
+
+    <!-- Email ID -->
+    <div class="form-group">
+      <label for="email">Email ID</label>
+      <input type="email" id="email" name="email" placeholder="example@domain.com">
+      <span class="error-msg" id="emailError"></span>
+    </div>
+
+    <!-- Phone Number -->
+    <div class="form-group">
+      <label for="phone">Phone Number</label>
+      <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number">
+      <span class="error-msg" id="phoneError"></span>
+    </div>
+
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<script>
+  document.getElementById("userForm").addEventListener("submit", function (event) {
+    // Prevent form submission until validation passes
+    event.preventDefault();
+
+    // Clear previous error messages
+    document.querySelectorAll(".error-msg").forEach(el => el.textContent = "");
+
+    let isValid = true;
+
+    // 1. Validate Name (non-empty, letters and spaces only, min 2 chars)
+    const name = document.getElementById("name").value.trim();
+    const nameRegex = /^[a-zA-Z\s]{2,50}$/;
+    if (name === "") {
+      document.getElementById("nameError").textContent = "Name is required.";
+      isValid = false;
+    } else if (!nameRegex.test(name)) {
+      document.getElementById("nameError").textContent = "Enter a valid name (letters and spaces only, min 2 characters).";
+      isValid = false;
+    }
+
+    // 2. Validate Gender (must select one radio button)
+    const genderSelected = document.querySelector('input[name="gender"]:checked');
+    if (!genderSelected) {
+      document.getElementById("genderError").textContent = "Please select a gender.";
+      isValid = false;
+    }
+
+    // 3. Validate Address (non-empty, at least 10 characters)
+    const address = document.getElementById("address").value.trim();
+    if (address === "") {
+      document.getElementById("addressError").textContent = "Address is required.";
+      isValid = false;
+    } else if (address.length < 10) {
+      document.getElementById("addressError").textContent = "Please enter a complete address (at least 10 characters).";
+      isValid = false;
+    }
+
+    // 4. Validate Email ID (standard email pattern)
+    const email = document.getElementById("email").value.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (email === "") {
+      document.getElementById("emailError").textContent = "Email ID is required.";
+      isValid = false;
+    } else if (!emailRegex.test(email)) {
+      document.getElementById("emailError").textContent = "Please enter a valid email address.";
+      isValid = false;
+    }
+
+    // 5. Validate Phone Number (exactly 10 digits)
+    const phone = document.getElementById("phone").value.trim();
+    const phoneRegex = /^[0-9]{10}$/;
+    if (phone === "") {
+      document.getElementById("phoneError").textContent = "Phone number is required.";
+      isValid = false;
+    } else if (!phoneRegex.test(phone)) {
+      document.getElementById("phoneError").textContent = "Enter a valid 10-digit phone number.";
+      isValid = false;
+    }
+
+    // If all checks pass, proceed with submission
+    if (isValid) {
+      alert("Form submitted successfully!");
+      // Uncomment the line below to submit to a backend action URL:
+      // this.submit();
+    }
+  });
+</script>
+
+</body>
+</html>
